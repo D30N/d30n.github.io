@@ -465,7 +465,7 @@ function matchRow(m){
  <div class="mhead"><span>${esc(m.time)} · ${esc(m.stage)}${m.pool?" · "+esc(m.pool):""}</span><span class="mstatus">${status}</span></div>
  <div class="trow ${clsA}"><span class="tname">${esc(nameA)}</span><span class="tscore ${innA?"":"pending"}">${scoreA}</span></div>
  <div class="trow ${clsB}"><span class="tname">${esc(nameB)}</span><span class="tscore ${innB?"":"pending"}">${scoreB}</span></div>
- ${r?`<div class="mres"><b>${esc(r.text)}.</b>${m.potm?" Player of the Match: "+esc(m.potm):""}</div>`:""}
+ ${r?`<div class="mres"><b>${esc(r.text)}.</b>${m.potm?`<br>Player of the Match: ${esc(m.potm)}`:""}</div>`:""}
  </div>`;
 }
 function viewDashboard(){
