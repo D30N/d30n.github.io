@@ -219,6 +219,15 @@ input,select,textarea{font-size:16px;min-width:0}
 .role-badge{flex:none;font-size:10px;font-weight:900;letter-spacing:.05em;background:var(--gold);color:#06121f;border-radius:999px;padding:2px 8px}
 .squad-list .sstat{flex:none;color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
 .squad-empty{padding:16px 14px;color:var(--muted);font-size:14px;line-height:1.7}
+
+/* ===== dashboard team names ===== */
+.team-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.team-names{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.team-name-btn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 12px;text-align:center;cursor:pointer;color:var(--ink);font-family:inherit;width:100%}
+.team-name-btn:active,.team-name-btn:hover{border-color:var(--gold)}
+.team-name-btn .tn{font-size:17px;font-weight:900;line-height:1.35;overflow-wrap:break-word}
+.team-name-btn .tp{font-size:11px;color:var(--gold);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:5px}
+.team-name-btn .tc{font-size:12px;color:var(--muted);margin-top:3px}
 </style>
 </head>
 <body>
@@ -513,19 +522,11 @@ function matchRow(m){
  </div>`;
 }
 function viewDashboard(){
- const ms=completed(), bat=battingAgg().sort((a,b)=>b.runs-a.runs), bowl=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ);
- const totRuns=ms.reduce((s,m)=>s+m.innings.reduce((x,i)=>x+i.total,0),0);
- const totWk=ms.reduce((s,m)=>s+m.innings.reduce((x,i)=>x+i.wickets,0),0);
- const hi=Math.max(0,...ms.flatMap(m=>m.innings.map(i=>i.total)));
- return `<section><h2><span class="bar"></span>Tournament Dashboard</h2><div class="hint">${esc(DB.tournament.name)} · ${esc(DB.tournament.venue)} · ${DB.tournament.overs} overs a side</div>
- <div class="grid">
-  <div class="stat"><div class="n">${DB.teams.length}</div><div class="l">Teams</div></div>
-  <div class="stat"><div class="n">${ms.length}<small> / ${DB.matches.length}</small></div><div class="l">Matches Completed</div></div>
-  <div class="stat"><div class="n">${DB.matches.length-ms.length}</div><div class="l">Upcoming Matches</div></div>
-  <div class="stat"><div class="n">${totRuns}</div><div class="l">Total Runs</div></div>
-  <div class="stat"><div class="n">${totWk}</div><div class="l">Total Wickets</div></div>
-  <div class="stat"><div class="n">${hi}</div><div class="l">Highest Team Score</div></div>
- </div></section>
+ const bat=battingAgg().sort((a,b)=>b.runs-a.runs), bowl=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ);
+ const ms=completed();
+ const teamBtns=DB.teams.map(t=>`<button class="team-name-btn" onclick="showSquad('${t.id}')"><div class="tn">${esc(t.name)}</div><div class="tp">${esc(t.pool)}</div><div class="tc">${squadFor(t.id).length?squadFor(t.id).length+" players · Tap for squad":"Tap for squad"}</div></button>`).join("");
+ return `<section><h2><span class="bar"></span>Teams</h2><div class="hint">Tap a team name to see the squad.</div>
+ <div class="team-names">${teamBtns}</div></section>
  <section><h2><span class="bar"></span>Cap Holders</h2><div class="hint">Current leaders.</div><div class="grid2">
   <div class="card"><div class="cap"><div class="ico">🧡</div><div class="who"><div class="dim">ORANGE CAP · MOST RUNS</div><b>${bat[0]?pname(bat[0].name):"—"}</b><div class="dim">${bat[0]?esc(teamName(bat[0].team)):""}</div></div><div class="val">${bat[0]?bat[0].runs:""}</div></div></div>
   <div class="card"><div class="cap"><div class="ico">💜</div><div class="who"><div class="dim">PURPLE CAP · MOST WICKETS</div><b>${bowl[0]?pname(bowl[0].name):"—"}</b><div class="dim">${bowl[0]?esc(teamName(bowl[0].team)):""}</div></div><div class="val">${bowl[0]?bowl[0].wickets:""}</div></div></div>
@@ -674,6 +675,22 @@ function viewCentre(){
  <label>Select Match</label><select onchange="centreMatch=this.value;render()">${opts}</select>
  <div class="tabs">${tabs.map(t=>`<button class="${centreTab===t[0]?"on":""}" onclick="centreTab='${t[0]}';render()">${t[1]}</button>`).join("")}</div>
  ${body}</section>`;
+}
+
+function showSquad(teamId){
+ const t=DB.teams.find(x=>x.id===teamId); if(!t)return;
+ const squad=squadFor(teamId);
+ const bat={};battingAgg().forEach(p=>bat[p.name]=p);
+ const bowl={};bowlingAgg().forEach(p=>bowl[p.name]=p);
+ const list=squad.length?`<ul class="squad-list" style="margin-top:10px">${squad.map((pl,i)=>{
+  const b=bat[pl.name],w=bowl[pl.name];
+  const stat=(b||w)?`${b?b.runs+" runs":""}${b&&w?" · ":""}${w?w.wickets+" wkts":""}`:"";
+  return `<li><span class="sno">${i+1}</span><span class="sname">${pname(pl.name)}</span>${pl.role?`<span class="role-badge">${esc(pl.role)}</span>`:""}<span class="sstat">${stat}</span></li>`;
+ }).join("")}</ul>`
+ :`<div class="squad-empty">Squad will appear here after their first match scorecard, or add players from the Admin tab.</div>`;
+ $("#sheet").innerHTML=`<h3>${esc(t.name)}</h3><div class="dim">${esc(t.pool)} · ${squad.length} players · C = Captain, WK = Wicketkeeper</div>${list}
+ <button class="btn ghost" onclick="closeModal()">Close</button>`;
+ $("#modal").classList.add("open");
 }
 function showPlayer(name){
  const b=battingAgg().find(p=>p.name===name), w=bowlingAgg().find(p=>p.name===name), f=fieldingAgg().find(p=>p.name===name);
