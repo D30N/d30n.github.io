@@ -209,6 +209,16 @@ input,select,textarea{font-size:16px;min-width:0}
   .team-table th:nth-child(9),.team-table td:nth-child(9),
   .team-table th:nth-child(10),.team-table td:nth-child(10){display:none}
 }
+
+/* ===== squad page ===== */
+.squad-list{list-style:none}
+.squad-list li{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);font-size:15px}
+.squad-list li:first-child{border-top:0}
+.squad-list .sno{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,210,31,.14);color:var(--gold);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.squad-list .sname{flex:1;min-width:0;overflow-wrap:break-word}
+.role-badge{flex:none;font-size:10px;font-weight:900;letter-spacing:.05em;background:var(--gold);color:#06121f;border-radius:999px;padding:2px 8px}
+.squad-list .sstat{flex:none;color:var(--muted);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.squad-empty{padding:16px 14px;color:var(--muted);font-size:14px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -443,6 +453,40 @@ function records(){
  ];
 }
 
+
+/* ============ SQUADS ============ */
+const SEED_SQUAD={
+ royals:[["Kannan Falcon",""],["Sajan Paul","WK"],["Ajith Thankkachan",""],["Sarathkumar Pr",""],["Alex Raj",""],["Deepu",""],["Anandhu Ashok",""],["Amal",""],["Adhil A","C"]],
+ indians:[["Praji Mammu","C"],["Unni",""],["Chacko Falcon",""],["Vinod",""],["Rohith",""],["Jishnu",""],["Karthik H",""],["Sujith Sudarshan",""],["Yadhu M",""]],
+ giants:[["Ashique Antony","C"],["Sharon Unni","WK"],["Rejith dj",""],["Abdu",""],["Vineesh G",""],["Sindo",""],["Vishnu Maniyappan",""],["Siva Nandhan",""],["Aromal Attuttan",""]],
+ kings:[["Anoop Chandran",""],["AKASH P S","C"],["Alwin Popy",""],["Adhithyan KS",""],["Shon Shon Shaj",""],["Anandhu T U",""],["Vijith Vp",""],["Deependra","WK"],["Abhijith Vv",""]],
+ rcb:[],csk:[]
+};
+function squadFor(teamId){
+ const map=new Map();
+ (SEED_SQUAD[teamId]||[]).forEach(([name,role])=>map.set(name,{name,role}));
+ (DB.squadExtra||[]).filter(x=>x.team===teamId).forEach(x=>map.set(x.name,{name:x.name,role:x.role||""}));
+ completed().forEach(m=>m.innings.forEach(inn=>{
+  const bowlTeam=m.innings.find(i=>i!==inn)?.team;
+  if(inn.team===teamId){inn.batting.forEach(b=>{if(!map.has(b.name))map.set(b.name,{name:b.name,role:""});});
+   (inn.yetToBat||[]).forEach(n=>{if(!map.has(n))map.set(n,{name:n,role:""});});}
+  if(bowlTeam===teamId)inn.bowling.forEach(b=>{if(!map.has(b.name))map.set(b.name,{name:b.name,role:""});});
+ }));
+ return [...map.values()];
+}
+function addSquadPlayer(){
+ const team=document.getElementById("sqTeam").value;
+ const name=document.getElementById("sqName").value.trim();
+ const role=document.getElementById("sqRole").value;
+ if(!name){alert("Enter the player name.");return;}
+ DB.squadExtra=DB.squadExtra||[];
+ if(squadFor(team).some(p=>p.name.toLowerCase()===name.toLowerCase())){alert(name+" is already in the "+teamName(team)+" squad.");return;}
+ DB.squadExtra.push({team,name,role});saveDB();alert(name+" added to "+teamName(team)+".");render();
+}
+function removeSquadPlayer(team,name){
+ DB.squadExtra=(DB.squadExtra||[]).filter(x=>!(x.team===team&&x.name===name));saveDB();render();
+}
+
 /* ============ VIEWS ============ */
 const NAV=[["dashboard","Dashboard"],["matches","Matches"],["points","Points Table"],["teams","Teams"],["players","Players"],["batting","Batting"],["bowling","Bowling"],["fielding","Fielding"],["records","Records"],["leaderboards","Leaderboards"],["fixtures","Fixtures"],["centre","Match Centre"],["admin","Admin"]];
 let route="dashboard", centreMatch="m1", centreTab="scorecard";
@@ -496,8 +540,23 @@ function viewDashboard(){
 function viewMatches(){return `<section><h2><span class="bar"></span>Matches</h2><div class="hint">All matches. Tap to open the Match Centre.</div><div class="card">${DB.matches.map(matchRow).join("")}</div></section>`;}
 function viewPoints(){return `<section><h2><span class="bar"></span>Points Table</h2><div class="hint">Win = ${DB.tournament.pointsWin} pts · Tie = ${DB.tournament.pointsTie} pt · No Result = ${DB.tournament.pointsNR} pt. NRR uses the all-out overs rule. Auto-updated after every saved scorecard.</div><div class="grid2">${pointsHTML("Pool 1","gold")}${pointsHTML("Pool 2","blue")}</div></section>`;}
 function viewTeams(){
+ const bat={};battingAgg().forEach(p=>bat[p.name]=p);
+ const bowl={};bowlingAgg().forEach(p=>bowl[p.name]=p);
+ const cards=DB.teams.map(t=>{
+  const squad=squadFor(t.id);
+  const color=t.pool==="Pool 1"?"gold":"blue";
+  const list=squad.length?`<ul class="squad-list">${squad.map((pl,i)=>{
+   const b=bat[pl.name],w=bowl[pl.name];
+   const stat=(b||w)?`${b?b.runs+" runs":""}${b&&w?" · ":""}${w?w.wickets+" wkts":""}`:"";
+   return `<li><span class="sno">${i+1}</span><span class="sname">${pname(pl.name)}</span>${pl.role?`<span class="role-badge">${esc(pl.role)}</span>`:""}<span class="sstat">${stat}</span></li>`;
+  }).join("")}</ul>`
+  :`<div class="squad-empty">Squad will appear here after their first match scorecard, or add players from the Admin tab.</div>`;
+  return `<div class="card"><div class="ghead ${color}"><span>${esc(t.name)}</span><span class="q">${esc(t.pool)} · ${squad.length} PLAYERS</span></div>${list}</div>`;
+ }).join("");
  const rows=teamAgg().map(x=>`<tr><td><b>${esc(x.team.name)}</b><div class="dim">${esc(x.team.pool)}</div></td><td class="num">${x.P}</td><td class="num">${x.W}</td><td class="num">${x.L}</td><td class="num">${x.T}</td><td class="num">${x.rf}</td><td class="num">${x.wk}</td><td class="num pts">${x.hi||"—"}</td><td class="num">${x.P?x.lo:"—"}</td><td class="num">${x.chase||"—"}</td></tr>`).join("");
- return `<section><h2><span class="bar"></span>Teams</h2><div class="hint">Team statistics from completed matches.</div>
+ return `<section><h2><span class="bar"></span>Teams &amp; Squads</h2><div class="hint">Tap a player for the full profile. C = Captain, WK = Wicketkeeper. New players from saved scorecards join the squad automatically.</div>
+ <div class="grid2">${cards}</div></section>
+ <section><h2><span class="bar"></span>Team Statistics</h2><div class="hint">From completed matches.</div>
  ${tableHTML([["Team"],["P",1],["W",1],["L",1],["T",1],["Runs",1],["Wkts Lost",1],["Highest",1],["Lowest",1],["Best Chase",1]],rows,"team-table")}</section>`;
 }
 function viewPlayers(){
@@ -680,6 +739,19 @@ function viewAdmin(){
  <label style="display:inline-block;margin:0"><span class="btn ghost" style="margin-top:14px">⬆ Import Data</span><input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>
  <button class="btn ghost" onclick="setPin()">Set Admin PIN</button>
  <button class="btn danger" onclick="resetData()">Reset to Original Data</button>
+ </div></div></section>
+
+
+ <section><h2><span class="bar"></span>Squad Management</h2>
+ <div class="hint">Add a player to a team squad. Players in saved scorecards are added automatically; use this for teams that have not played yet.</div>
+ <div class="card"><div class="pad">
+ <div class="frow3">
+  <div><label>Team</label><select id="sqTeam">${teamOptions("")}</select></div>
+  <div><label>Player Name</label><input id="sqName" placeholder="Player name"></div>
+  <div><label>Role</label><select id="sqRole"><option value="">Player</option><option value="C">Captain (C)</option><option value="WK">Wicketkeeper (WK)</option></select></div>
+ </div>
+ <button class="btn" onclick="addSquadPlayer()">Add to Squad</button>
+ ${(DB.squadExtra||[]).length?`<label>Players added here</label>`+(DB.squadExtra||[]).map(x=>`<div class="mres" style="margin-top:6px">${esc(x.name)} · ${esc(teamName(x.team))}${x.role?" · "+esc(x.role):""} <button class="btn small danger" onclick="removeSquadPlayer('${x.team}','${esc(x.name).replace(/'/g,"\\'")}')">Remove</button></div>`).join(""):""}
  </div></div></section>
 
  <section><h2><span class="bar"></span>Image Scorecard Import</h2>
