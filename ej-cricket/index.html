@@ -157,6 +157,42 @@ header .logo{max-width:56%}
   .livebar .pill{max-width:100%;text-align:center;white-space:normal}
   .ko-grid.sf,.ko-grid.f{max-width:100%}
 }
+
+/* ===== fit-at-a-glance tables (no sideways swipe) ===== */
+.points-table .scroll{overflow:visible}
+.points-table table{table-layout:fixed;width:100%}
+.points-table th,.points-table td{padding:8px 3px;font-size:13px;text-align:center}
+.points-table th:nth-child(1),.points-table td:nth-child(1){width:7%}
+.points-table th:nth-child(2),.points-table td:nth-child(2){width:34%;text-align:left;white-space:normal;line-height:1.35}
+.points-table th:nth-child(n+3):nth-child(-n+7),.points-table td:nth-child(n+3):nth-child(-n+7){width:7.5%}
+.points-table th:nth-child(8),.points-table td:nth-child(8){width:9%}
+.points-table th:nth-child(9),.points-table td:nth-child(9){width:12.5%}
+@media(max-width:640px){
+  .points-table th,.points-table td{padding:7px 2px;font-size:12px}
+  .points-table th{font-size:10px;letter-spacing:0}
+  .bat-table table,.bowl-table table,.team-table table{table-layout:fixed;width:100%}
+  .bat-table th,.bat-table td,.bowl-table th,.bowl-table td,.team-table th,.team-table td{padding:7px 3px;font-size:12px;text-align:center}
+  .bat-table td:nth-child(2),.bowl-table td:nth-child(2),.team-table td:nth-child(1){text-align:left;white-space:normal;line-height:1.35}
+  .bat-table th:nth-child(3),.bat-table td:nth-child(3),
+  .bat-table th:nth-child(4),.bat-table td:nth-child(4),
+  .bat-table th:nth-child(8),.bat-table td:nth-child(8),
+  .bat-table th:nth-child(12),.bat-table td:nth-child(12),
+  .bat-table th:nth-child(13),.bat-table td:nth-child(13),
+  .bat-table th:nth-child(14),.bat-table td:nth-child(14){display:none}
+  .bowl-table th:nth-child(3),.bowl-table td:nth-child(3),
+  .bowl-table th:nth-child(5),.bowl-table td:nth-child(5),
+  .bowl-table th:nth-child(6),.bowl-table td:nth-child(6),
+  .bowl-table th:nth-child(10),.bowl-table td:nth-child(10),
+  .bowl-table th:nth-child(11),.bowl-table td:nth-child(11),
+  .bowl-table th:nth-child(12),.bowl-table td:nth-child(12),
+  .bowl-table th:nth-child(13),.bowl-table td:nth-child(13),
+  .bowl-table th:nth-child(14),.bowl-table td:nth-child(14){display:none}
+  .team-table th:nth-child(5),.team-table td:nth-child(5),
+  .team-table th:nth-child(6),.team-table td:nth-child(6),
+  .team-table th:nth-child(7),.team-table td:nth-child(7),
+  .team-table th:nth-child(9),.team-table td:nth-child(9),
+  .team-table th:nth-child(10),.team-table td:nth-child(10){display:none}
+}
 </style>
 </head>
 <body>
@@ -184,7 +220,7 @@ header .logo{max-width:56%}
   <h2><span class="bar"></span>Points Table</h2>
   <div class="hint">Top 2 from each pool qualify for the semi-finals. NRR = net run rate.</div>
   <div class="groups">
-    <div class="gcard A">
+    <div class="gcard A points-table">
       <div class="ghead"><span>Pool 1</span><span class="q">TOP 2 → SEMI</span></div>
       <div class="scroll"><table>
         <tr><th>#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">Pts</th><th class="num">NRR</th></tr>
@@ -193,7 +229,7 @@ header .logo{max-width:56%}
         <tr><td>3</td><td>EJ Royals</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num pts">0</td><td class="num neg">−1.40</td></tr>
       </table></div>
     </div>
-    <div class="gcard B">
+    <div class="gcard B points-table">
       <div class="ghead"><span>Pool 2</span><span class="q">TOP 2 → SEMI</span></div>
       <div class="scroll"><table>
         <tr><th>#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">L</th><th class="num">Pts</th><th class="num">NRR</th></tr>
