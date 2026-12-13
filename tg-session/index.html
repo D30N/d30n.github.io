@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ml">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="ഫോണിൽ നിന്ന് തന്നെ ടെലിഗ്രാം സെഷൻ സ്ട്രിംഗ് ഉണ്ടാക്കാം. വിവരങ്ങൾ നേരിട്ട് ടെലിഗ്രാമിലേക്ക് മാത്രം." />
+    <link rel="icon" href="data:," />
+    <title>Telegram Session Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef4f8;
+        --card: #ffffff;
+        --ink: #14202b;
+        --muted: #5b6b7a;
+        --line: #d7e3ec;
+        --field: #f6fafc;
+        --blue: #229ed9;
+        --blue-dark: #1787bd;
+        --blue-ink: #ffffff;
+        --ok-bg: #e7f6ec;
+        --ok-ink: #146c2e;
+        --ok-line: #b7e2c4;
+        --err-bg: #fdeeee;
+        --err-ink: #9c1c1c;
+        --err-line: #f3c2c2;
+        --warn-bg: #fff6e0;
+        --warn-ink: #6d5200;
+        --warn-line: #ecd9a0;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1621;
+          --card: #17212b;
+          --ink: #e8f0f7;
+          --muted: #93a7ba;
+          --line: #263645;
+          --field: #101b26;
+          --blue: #2aabee;
+          --blue-dark: #229ed9;
+          --ok-bg: #12301d;
+          --ok-ink: #8fe3ab;
+          --ok-line: #1f5233;
+          --err-bg: #3a1717;
+          --err-ink: #ffb3b3;
+          --err-line: #6b2a2a;
+          --warn-bg: #38300f;
+          --warn-ink: #f2d98c;
+          --warn-line: #6b5c1e;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans Malayalam", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.65;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 28px 16px 40px;
+      }
+      h1 {
+        font-size: 1.75rem;
+        line-height: 1.35;
+        margin: 0 0 8px;
+        font-weight: 800;
+      }
+      .lead { margin: 0 0 18px; color: var(--muted); font-size: 1.02rem; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px 18px;
+        margin-bottom: 16px;
+      }
+      .notice {
+        border-radius: 14px;
+        padding: 13px 15px;
+        font-size: 0.95rem;
+        margin-bottom: 16px;
+        border: 1px solid var(--warn-line);
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+      }
+      .notice strong { font-weight: 700; }
+      .steps {
+        display: flex;
+        gap: 6px;
+        margin: 0 0 20px;
+        padding: 0;
+        list-style: none;
+      }
+      .steps li {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--muted);
+        padding-top: 10px;
+        position: relative;
+        font-weight: 600;
+      }
+      .steps li::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line);
+      }
+      .steps li.active { color: var(--blue-dark); }
+      .steps li.active::before { background: var(--blue); }
+      .steps li.done { color: var(--ok-ink); }
+      .steps li.done::before { background: #2fbf71; }
+      label {
+        display: block;
+        font-weight: 700;
+        margin: 16px 0 6px;
+        font-size: 0.98rem;
+      }
+      label:first-of-type { margin-top: 0; }
+      .hint { color: var(--muted); font-size: 0.88rem; margin: 6px 0 0; }
+      .hint a { color: var(--blue-dark); font-weight: 600; }
+      input[type="text"], input[type="tel"], input[type="password"], textarea {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 14px;
+        font-size: 1.05rem;
+        font-family: inherit;
+        color: var(--ink);
+        background: var(--field);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        outline: none;
+      }
+      input.mono, textarea.mono { font-family: var(--mono); font-size: 0.95rem; }
+      input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(42, 171, 238, 0.25); }
+      input:disabled, textarea:disabled { opacity: 0.55; }
+      textarea { resize: vertical; word-break: break-all; line-height: 1.5; }
+      .row { display: flex; gap: 10px; align-items: stretch; }
+      .row > input { flex: 1; min-width: 0; }
+      button {
+        min-height: 52px;
+        padding: 12px 20px;
+        font-size: 1.02rem;
+        font-family: inherit;
+        font-weight: 700;
+        border-radius: 12px;
+        border: 1.5px solid transparent;
+        cursor: pointer;
+        background: var(--blue);
+        color: var(--blue-ink);
+      }
+      button:hover:not(:disabled) { background: var(--blue-dark); }
+      button:disabled { opacity: 0.55; cursor: default; }
+      button.ghost {
+        background: transparent;
+        color: var(--muted);
+        border-color: var(--line);
+        font-weight: 600;
+      }
+      button.ghost:hover:not(:disabled) { background: var(--field); color: var(--ink); }
+      button.small { min-height: 44px; padding: 8px 14px; font-size: 0.92rem; }
+      .primary { width: 100%; margin-top: 22px; font-size: 1.08rem; }
+      .btn-row { display: flex; gap: 10px; margin-top: 22px; }
+      .btn-row .grow { flex: 1; }
+      .status {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 0.96rem;
+      }
+      .status.show { display: flex; }
+      .spinner {
+        width: 20px; height: 20px; flex: none;
+        border-radius: 50%;
+        border: 3px solid var(--line);
+        border-top-color: var(--blue);
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner { animation-duration: 2.4s; }
+      }
+      .error {
+        display: none;
+        margin-top: 16px;
+        border-radius: 12px;
+        padding: 12px 14px;
+        background: var(--err-bg);
+        color: var(--err-ink);
+        border: 1px solid var(--err-line);
+        font-size: 0.96rem;
+      }
+      .error.show { display: block; }
+      .error .raw { display: block; margin-top: 4px; font-family: var(--mono); font-size: 0.8rem; opacity: 0.8; word-break: break-all; }
+      .lib-status { font-size: 0.88rem; color: var(--muted); margin-top: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: #e0a800; flex: none; }
+      .dot.ready { background: #2fbf71; }
+      .dot.fail { background: #d93a3a; }
+      section[hidden] { display: none; }
+      .success-head {
+        display: flex; gap: 12px; align-items: flex-start;
+        background: var(--ok-bg); color: var(--ok-ink);
+        border: 1px solid var(--ok-line);
+        border-radius: 14px; padding: 14px 15px; margin-bottom: 18px;
+      }
+      .success-head .big { font-weight: 800; font-size: 1.1rem; }
+      .success-head p { margin: 2px 0 0; font-size: 0.94rem; }
+      .out-label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 18px 0 6px; }
+      .out-label .name { font-weight: 800; }
+      .out-label .tag { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+      .copy-row { display: flex; gap: 10px; margin-top: 10px; }
+      .copy-row button { flex: 1; }
+      details { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
+      summary { cursor: pointer; font-weight: 700; min-height: 36px; padding: 6px 0; }
+      .after { color: var(--muted); font-size: 0.94rem; margin-top: 18px; }
+      footer { text-align: center; margin-top: 26px; font-size: 0.95rem; }
+      footer a { color: var(--blue-dark); text-decoration: underline; font-weight: 600; padding: 8px 4px; display: inline-block; }
+      .code-input { letter-spacing: 0.35em; text-align: center; font-size: 1.4rem !important; font-weight: 700; }
+      @media (max-width: 480px) {
+        .steps li { font-size: 0.74rem; }
+        h1 { font-size: 1.55rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ടെലിഗ്രാം സെഷൻ സ്ട്രിംഗ് ഉണ്ടാക്കാം</h1>
+      <p class="lead">കമ്പ്യൂട്ടർ വേണ്ട — ഫോണിൽ നിന്ന് തന്നെ ചെയ്യാം. API ID-യും API Hash-ഉം ഫോൺ നമ്പറും കൊടുത്ത്, ടെലിഗ്രാമിൽ വരുന്ന കോഡ് അടിച്ചാൽ സെഷൻ സ്ട്രിംഗ് ഇവിടെ കിട്ടും.</p>
+
+      <div class="notice">
+        <strong>ശ്രദ്ധിക്കൂ:</strong> നിങ്ങൾ അടിക്കുന്ന വിവരങ്ങൾ ഈ പേജിൽ നിന്ന് നേരിട്ട് ടെലിഗ്രാമിലേക്ക് മാത്രമേ പോകൂ. ഒരു സെർവറിലും സേവ് ചെയ്യില്ല, പേജ് അടച്ചാൽ എല്ലാം പോകും. സെഷൻ സ്ട്രിംഗ് എന്നാൽ അക്കൗണ്ടിലേക്കുള്ള പൂർണ്ണ ലോഗിൻ ആണ് — അത് കിട്ടുന്ന ആർക്കും നിങ്ങളുടെ അക്കൗണ്ടിൽ കയറാം. ആവശ്യമുള്ളിടത്ത് മാത്രം കൊടുക്കൂ.
+      </div>
+
+      <div class="card">
+        <ol class="steps" id="steps">
+          <li class="active">വിവരങ്ങൾ</li>
+          <li>കോഡ്</li>
+          <li>പാസ്‌വേഡ്</li>
+          <li>സ്ട്രിംഗ്</li>
+        </ol>
+
+        <!-- ഘട്ടം 1 -->
+        <section id="step1">
+          <label for="apiId">API ID</label>
+          <input id="apiId" class="mono" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ഉദാ: 12345678" />
+
+          <label for="apiHash">API Hash</label>
+          <input id="apiHash" class="mono" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="32 അക്ഷരങ്ങളുള്ള ഹാഷ്" />
+          <p class="hint">API ID-യും Hash-ഉം <a href="https://my.telegram.org/apps" target="_blank" rel="noopener">my.telegram.org</a>-ൽ API development tools എന്ന ഭാഗത്ത് കിട്ടും.</p>
+
+          <label for="phone">ഫോൺ നമ്പർ</label>
+          <input id="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" />
+          <p class="hint">രാജ്യകോഡോടെ അടിക്കൂ. വെറും 10 അക്കം അടിച്ചാൽ +91 ചേർത്ത് എടുക്കും.</p>
+
+          <button class="primary" id="sendBtn" type="button">കോഡ് അയക്കൂ</button>
+          <div class="lib-status"><span class="dot" id="libDot"></span><span id="libText">GramJS ലൈബ്രറി ലോഡ് ചെയ്യുന്നു…</span><button class="ghost small" id="libRetry" type="button" hidden>വീണ്ടും ശ്രമിക്കൂ</button></div>
+        </section>
+
+        <!-- ഘട്ടം 2 -->
+        <section id="step2" hidden>
+          <label for="code">ടെലിഗ്രാം ആപ്പിൽ വന്ന കോഡ്</label>
+          <input id="code" class="code-input mono" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" placeholder="•••••" maxlength="8" />
+          <p class="hint">കോഡ് സാധാരണ SMS ആയിട്ടല്ല, ടെലിഗ്രാം ആപ്പിലെ “Telegram” എന്ന ചാറ്റിലാണ് വരിക. ആ കോഡ് ആരോടും പറയരുത് — ഇവിടെ മാത്രം അടിക്കൂ.</p>
+          <div class="btn-row">
+            <button class="grow" id="codeBtn" type="button">കോഡ് ഉറപ്പാക്കൂ</button>
+            <button class="ghost" id="codeCancel" type="button">നിർത്തൂ</button>
+          </div>
+        </section>
+
+        <!-- ഘട്ടം 3 -->
+        <section id="step3" hidden>
+          <label for="password">രഹസ്യ പാസ്‌വേഡ് (2FA)</label>
+          <div class="row">
+            <input id="password" type="password" autocomplete="current-password" placeholder="രണ്ട് ഘട്ട പരിശോധനയുടെ പാസ്‌വേഡ്" />
+            <button class="ghost" id="pwToggle" type="button">കാണിക്കൂ</button>
+          </div>
+          <p class="hint" id="pwHint">നിങ്ങളുടെ അക്കൗണ്ടിന് രണ്ട് ഘട്ട പരിശോധന ഉള്ളതുകൊണ്ടാണ് പാസ്‌വേഡ് ചോദിക്കുന്നത്.</p>
+          <div class="btn-row">
+            <button class="grow" id="pwBtn" type="button">ലോഗിൻ തീർക്കൂ</button>
+            <button class="ghost" id="pwCancel" type="button">നിർത്തൂ</button>
+          </div>
+        </section>
+
+        <!-- ഘട്ടം 4 -->
+        <section id="step4" hidden>
+          <div class="success-head">
+            <div>
+              <div class="big">ആയി! സെഷൻ സ്ട്രിംഗ് തയ്യാർ</div>
+              <p id="accountInfo"></p>
+            </div>
+          </div>
+
+          <div class="out-label"><span class="name">Telethon സെഷൻ സ്ട്രിംഗ്</span><span class="tag">സാധാരണ വേണ്ടത് ഇതാണ്</span></div>
+          <textarea id="outTelethon" class="mono" rows="5" readonly spellcheck="false"></textarea>
+          <div class="copy-row"><button id="copyTelethon" type="button">Telethon സ്ട്രിംഗ് പകർത്തൂ</button></div>
+
+          <details>
+            <summary>മറ്റ് ഫോർമാറ്റുകൾ (Pyrogram / GramJS)</summary>
+            <div class="out-label"><span class="name">Pyrogram സെഷൻ സ്ട്രിംഗ്</span></div>
+            <textarea id="outPyrogram" class="mono" rows="5" readonly spellcheck="false"></textarea>
+            <div class="copy-row"><button class="ghost" id="copyPyrogram" type="button">Pyrogram സ്ട്രിംഗ് പകർത്തൂ</button></div>
+
+            <div class="out-label"><span class="name">GramJS സെഷൻ സ്ട്രിംഗ്</span></div>
+            <textarea id="outGramjs" class="mono" rows="5" readonly spellcheck="false"></textarea>
+            <div class="copy-row"><button class="ghost" id="copyGramjs" type="button">GramJS സ്ട്രിംഗ് പകർത്തൂ</button></div>
+          </details>
+
+          <p class="after">പകർത്തിയ ശേഷം ഈ പേജ് അടയ്ക്കൂ. ഈ ലോഗിൻ പിന്നീട് വേണ്ടെന്നു തോന്നിയാൽ ടെലിഗ്രാം Settings → Devices എന്നിടത്ത് നിന്ന് “Deon Session Generator” എന്ന സെഷൻ നീക്കം ചെയ്യാം, അപ്പോൾ ഈ സ്ട്രിംഗ് പിന്നെ പ്രവർത്തിക്കില്ല.</p>
+          <button class="ghost primary" id="againBtn" type="button">വീണ്ടും തുടങ്ങൂ</button>
+        </section>
+
+        <div class="status" id="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText"></span></div>
+        <div class="error" id="errorBox" role="alert"></div>
+      </div>
+
+      <footer><a href="https://deepakdeon.in">This app was made by Deon</a></footer>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var DC_IPS = {
+          1: "149.154.175.53",
+          2: "149.154.167.51",
+          3: "149.154.175.100",
+          4: "149.154.167.91",
+          5: "149.154.171.5"
+        };
+        var GRAM_URLS = [
+          "https://esm.sh/telegram@2.26.22?bundle",
+          "https://esm.sh/telegram@2.26.22"
+        ];
+
+        function $(id) { return document.getElementById(id); }
+        var els = {
+          steps: $("steps").children,
+          step1: $("step1"), step2: $("step2"), step3: $("step3"), step4: $("step4"),
+          apiId: $("apiId"), apiHash: $("apiHash"), phone: $("phone"),
+          code: $("code"), password: $("password"), pwHint: $("pwHint"),
+          sendBtn: $("sendBtn"), codeBtn: $("codeBtn"), pwBtn: $("pwBtn"),
+          status: $("status"), statusText: $("statusText"), errorBox: $("errorBox"),
+          libDot: $("libDot"), libText: $("libText"), libRetry: $("libRetry"),
+          accountInfo: $("accountInfo"),
+          outTelethon: $("outTelethon"), outPyrogram: $("outPyrogram"), outGramjs: $("outGramjs")
+        };
+
+        var gramPromise = null;
+        var client = null;
+        var cancelled = false;
+        var fatalMessage = "";
+        var codeResolve = null;
+        var passwordResolve = null;
+        var busy = false;
+
+        function loadGram() {
+          if (gramPromise) return gramPromise;
+          gramPromise = (async function () {
+            var lastErr = null;
+            for (var i = 0; i < GRAM_URLS.length; i++) {
+              try {
+                var mod = await import(GRAM_URLS[i]);
+                if (mod && mod.TelegramClient && mod.sessions && mod.sessions.StringSession) return mod;
+                lastErr = new Error("Library loaded but TelegramClient missing");
+              } catch (e) { lastErr = e; }
+            }
+            throw lastErr || new Error("Library failed to load");
+          })();
+          return gramPromise;
+        }
+
+        function preload() {
+          els.libDot.className = "dot";
+          els.libText.textContent = "GramJS ലൈബ്രറി ലോഡ് ചെയ്യുന്നു…";
+          els.libRetry.hidden = true;
+          loadGram().then(function () {
+            els.libDot.className = "dot ready";
+            els.libText.textContent = "ലൈബ്രറി തയ്യാർ. വിവരങ്ങൾ അടിച്ച് കോഡ് അയക്കൂ.";
+          }).catch(function () {
+            els.libDot.className = "dot fail";
+            els.libText.textContent = "ലൈബ്രറി ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കൂ.";
+            els.libRetry.hidden = false;
+          });
+        }
+        els.libRetry.addEventListener("click", function () { gramPromise = null; preload(); });
+
+        function showStep(n) {
+          [els.step1, els.step2, els.step3, els.step4].forEach(function (s, i) {
+            s.hidden = i !== n - 1;
+          });
+          for (var i = 0; i < els.steps.length; i++) {
+            els.steps[i].className = i < n - 1 ? "done" : (i === n - 1 ? "active" : "");
+          }
+        }
+        function setStatus(text) {
+          if (text) { els.statusText.textContent = text; els.status.classList.add("show"); }
+          else els.status.classList.remove("show");
+        }
+        function showError(message, raw) {
+          els.errorBox.innerHTML = "";
+          els.errorBox.appendChild(document.createTextNode(message));
+          if (raw && raw !== message) {
+            var span = document.createElement("span");
+            span.className = "raw";
+            span.textContent = raw;
+            els.errorBox.appendChild(span);
+          }
+          els.errorBox.classList.add("show");
+        }
+        function clearError() { els.errorBox.classList.remove("show"); els.errorBox.innerHTML = ""; }
+        function setBusy(on) {
+          busy = on;
+          els.sendBtn.disabled = on;
+          els.apiId.disabled = on; els.apiHash.disabled = on; els.phone.disabled = on;
+        }
+
+        function friendlyError(err) {
+          var msg = (err && (err.errorMessage || err.message)) || String(err || "");
+          var flood = msg.match(/FLOOD_WAIT_(\d+)/);
+          if (flood) {
+            var secs = parseInt(flood[1], 10);
+            var when = secs >= 3600 ? Math.ceil(secs / 3600) + " മണിക്കൂർ" : secs >= 60 ? Math.ceil(secs / 60) + " മിനിറ്റ്" : secs + " സെക്കൻഡ്";
+            return "ടെലിഗ്രാം കുറച്ച് നേരം കാത്തിരിക്കാൻ പറയുന്നു (Flood wait). " + when + " കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ. ഇടയ്ക്കിടെ കോഡ് അയക്കരുത്.";
+          }
+          var map = {
+            PHONE_NUMBER_INVALID: "ഫോൺ നമ്പർ ശരിയല്ല. രാജ്യകോഡോടെ (+91…) അടിച്ചോ എന്ന് നോക്കൂ.",
+            PHONE_NUMBER_BANNED: "ഈ നമ്പർ ടെലിഗ്രാം വിലക്കിയതാണ്, ലോഗിൻ ചെയ്യാൻ പറ്റില്ല.",
+            API_ID_INVALID: "API ID അല്ലെങ്കിൽ API Hash ശരിയല്ല. my.telegram.org-ൽ നിന്ന് വീണ്ടും പകർത്തി അടിക്കൂ.",
+            API_ID_PUBLISHED_FLOOD: "ഈ API ID അമിതമായി ഉപയോഗിച്ചതുകൊണ്ട് ടെലിഗ്രാം തടഞ്ഞിരിക്കുന്നു. കുറച്ച് കഴിഞ്ഞ് ശ്രമിക്കൂ.",
+            PHONE_CODE_INVALID: "കോഡ് തെറ്റാണ്. ടെലിഗ്രാം ആപ്പിൽ വന്ന ഏറ്റവും പുതിയ കോഡ് അടിക്കൂ.",
+            PHONE_CODE_EXPIRED: "കോഡിന്റെ സമയം കഴിഞ്ഞു. വീണ്ടും തുടങ്ങി പുതിയ കോഡ് അയക്കൂ.",
+            PHONE_CODE_EMPTY: "കോഡ് അടിച്ചില്ല.",
+            PASSWORD_HASH_INVALID: "രഹസ്യ പാസ്‌വേഡ് തെറ്റാണ്. വീണ്ടും അടിക്കൂ.",
+            AUTH_USER_CANCEL: "നിർത്തി.",
+            NETWORK_MIGRATE: "ടെലിഗ്രാം സെർവർ മാറേണ്ടി വന്നു. വീണ്ടും ശ്രമിക്കൂ."
+          };
+          for (var key in map) if (msg.indexOf(key) !== -1) return map[key];
+          if (/failed to fetch|network|websocket|socket|timeout|timed out/i.test(msg)) {
+            return "ടെലിഗ്രാമിലേക്ക് കണക്ട് ചെയ്യാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് ഉണ്ടോ എന്ന് നോക്കി വീണ്ടും ശ്രമിക്കൂ.";
+          }
+          return "എന്തോ പിഴച്ചു. വീണ്ടും ശ്രമിക്കൂ.";
+        }
+        function rawOf(err) {
+          return (err && (err.errorMessage || err.message)) || String(err || "");
+        }
+
+        function normalizePhone(raw) {
+          var p = String(raw || "").replace(/[\s\-()]/g, "");
+          if (/^\d{10}$/.test(p)) p = "+91" + p;
+          else if (/^0\d{10}$/.test(p)) p = "+91" + p.slice(1);
+          else if (/^\d+$/.test(p)) p = "+" + p;
+          return p;
+        }
+
+        function bytesToBase64Url(bytes, stripPadding) {
+          var bin = "";
+          for (var i = 0; i < bytes.length; i += 0x8000) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+          }
+          var b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_");
+          return stripPadding ? b64.replace(/=+$/, "") : b64;
+        }
+
+        function telethonString(dcId, authKey) {
+          var ip = DC_IPS[dcId];
+          if (!ip) return "";
+          var parts = ip.split(".").map(function (x) { return parseInt(x, 10); });
+          var buf = new Uint8Array(1 + 4 + 2 + 256);
+          buf[0] = dcId;
+          buf.set(parts, 1);
+          buf[5] = (443 >> 8) & 255; buf[6] = 443 & 255;
+          buf.set(authKey, 7);
+          return "1" + bytesToBase64Url(buf, false);
+        }
+
+        function pyrogramString(dcId, apiId, authKey, userId, isBot) {
+          var buf = new Uint8Array(1 + 4 + 1 + 256 + 8 + 1);
+          var view = new DataView(buf.buffer);
+          buf[0] = dcId;
+          view.setUint32(1, apiId >>> 0, false);
+          buf[5] = 0; // test mode അല്ല
+          buf.set(authKey, 6);
+          view.setBigUint64(262, BigInt(userId), false);
+          buf[270] = isBot ? 1 : 0;
+          return bytesToBase64Url(buf, true);
+        }
+
+        async function disconnectQuietly() {
+          if (!client) return;
+          var c = client; client = null;
+          try {
+            await Promise.race([
+              c.disconnect(),
+              new Promise(function (res) { setTimeout(res, 3000); })
+            ]);
+          } catch (e) { /* അവഗണിക്കാം */ }
+        }
+
+        function waitForCode() {
+          showStep(2);
+          setStatus("");
+          els.code.value = "";
+          setTimeout(function () { els.code.focus(); }, 50);
+          return new Promise(function (res) { codeResolve = res; });
+        }
+        function waitForPassword(hint) {
+          showStep(3);
+          setStatus("");
+          els.password.value = "";
+          els.pwHint.textContent = hint
+            ? "പാസ്‌വേഡ് സൂചന (hint): " + hint
+            : "നിങ്ങളുടെ അക്കൗണ്ടിന് രണ്ട് ഘട്ട പരിശോധന ഉള്ളതുകൊണ്ടാണ് പാസ്‌വേഡ് ചോദിക്കുന്നത്.";
+          setTimeout(function () { els.password.focus(); }, 50);
+          return new Promise(function (res) { passwordResolve = res; });
+        }
+
+        els.codeBtn.addEventListener("click", function () {
+          var code = els.code.value.replace(/\D/g, "");
+          if (!code) { showError("കോഡ് അടിക്കൂ."); return; }
+          clearError();
+          setStatus("കോഡ് പരിശോധിക്കുന്നു…");
+          if (codeResolve) { var r = codeResolve; codeResolve = null; r(code); }
+        });
+        els.code.addEventListener("keydown", function (e) { if (e.key === "Enter") els.codeBtn.click(); });
+
+        els.pwBtn.addEventListener("click", function () {
+          if (!els.password.value) { showError("പാസ്‌വേഡ് അടിക്കൂ."); return; }
+          clearError();
+          setStatus("പാസ്‌വേഡ് പരിശോധിക്കുന്നു…");
+          if (passwordResolve) { var r = passwordResolve; passwordResolve = null; r(els.password.value); }
+        });
+        els.password.addEventListener("keydown", function (e) { if (e.key === "Enter") els.pwBtn.click(); });
+        $("pwToggle").addEventListener("click", function () {
+          var show = els.password.type === "password";
+          els.password.type = show ? "text" : "password";
+          this.textContent = show ? "മറയ്ക്കൂ" : "കാണിക്കൂ";
+        });
+
+        function cancelFlow() {
+          cancelled = true;
+          clearError();
+          setStatus("നിർത്തുന്നു…");
+          if (codeResolve) { var r1 = codeResolve; codeResolve = null; r1(""); }
+          if (passwordResolve) { var r2 = passwordResolve; passwordResolve = null; r2(""); }
+        }
+        $("codeCancel").addEventListener("click", cancelFlow);
+        $("pwCancel").addEventListener("click", cancelFlow);
+
+        els.sendBtn.addEventListener("click", async function () {
+          if (busy) return;
+          clearError();
+          var apiId = parseInt(els.apiId.value.trim(), 10);
+          var apiHash = els.apiHash.value.trim();
+          var phone = normalizePhone(els.phone.value);
+          if (!apiId || apiId <= 0) { showError("API ID ശരിയായി അടിക്കൂ (അക്കങ്ങൾ മാത്രം)."); els.apiId.focus(); return; }
+          if (!/^[0-9a-fA-F]{32}$/.test(apiHash)) { showError("API Hash ശരിയല്ലെന്ന് തോന്നുന്നു — 32 അക്ഷരങ്ങളുള്ള ഹാഷ് മുഴുവൻ പകർത്തിയോ എന്ന് നോക്കൂ."); els.apiHash.focus(); return; }
+          if (!/^\+\d{7,15}$/.test(phone)) { showError("ഫോൺ നമ്പർ രാജ്യകോഡോടെ അടിക്കൂ, ഉദാ: +91 98765 43210."); els.phone.focus(); return; }
+          els.phone.value = phone;
+
+          cancelled = false;
+          fatalMessage = "";
+          setBusy(true);
+          setStatus("ലൈബ്രറി ലോഡ് ചെയ്യുന്നു…");
+          try {
+            var gram = await loadGram();
+            setStatus("ടെലിഗ്രാമിലേക്ക് കണക്ട് ചെയ്ത് കോഡ് അയക്കുന്നു…");
+            client = new gram.TelegramClient(new gram.sessions.StringSession(""), apiId, apiHash, {
+              connectionRetries: 5,
+              retryDelay: 1000,
+              autoReconnect: false,
+              useWSS: true,
+              deviceModel: "Deon Session Generator",
+              systemVersion: "Web Browser",
+              appVersion: "1.0",
+              langCode: "en",
+              systemLangCode: "en"
+            });
+            await client.start({
+              phoneNumber: phone,
+              phoneCode: function () { return waitForCode(); },
+              password: function (hint) { return waitForPassword(hint); },
+              onError: function (err) {
+                if (cancelled) return true;
+                var raw = rawOf(err);
+                if (raw.indexOf("PHONE_CODE_EXPIRED") !== -1 || raw.indexOf("PHONE_NUMBER_BANNED") !== -1) {
+                  fatalMessage = friendlyError(err);
+                  return true;
+                }
+                showError(friendlyError(err), raw);
+                setStatus("");
+                return false;
+              }
+            });
+
+            setStatus("ലോഗിൻ ആയി. സെഷൻ സ്ട്രിംഗ് ഉണ്ടാക്കുന്നു…");
+            var me = await client.getMe();
+            var dcId = client.session.dcId;
+            var authKeyObj = client.session.authKey;
+            var keyBytes = authKeyObj && authKeyObj.getKey ? authKeyObj.getKey() : null;
+            if (!keyBytes || keyBytes.length !== 256) throw new Error("Auth key not available after login");
+            var authKey = new Uint8Array(keyBytes);
+            var userId = me && me.id ? me.id.toString() : "0";
+            var isBot = !!(me && me.bot);
+            var name = me ? [me.firstName, me.lastName].filter(Boolean).join(" ") : "";
+            var username = me && me.username ? " (@" + me.username + ")" : "";
+
+            els.outTelethon.value = telethonString(dcId, authKey);
+            els.outPyrogram.value = pyrogramString(dcId, apiId, authKey, userId, isBot);
+            els.outGramjs.value = client.session.save() || "";
+            els.accountInfo.textContent =
+              (name ? name + username + " · " : "") + "User ID: " + userId + " · DC" + dcId +
+              ". താഴെയുള്ള സ്ട്രിംഗ് പകർത്തി ആവശ്യമുള്ളിടത്ത് കൊടുക്കൂ.";
+            if (!els.outTelethon.value) {
+              showError("Telethon സ്ട്രിംഗ് ഉണ്ടാക്കാൻ പറ്റിയില്ല (DC" + dcId + "). താഴെ GramJS സ്ട്രിംഗ് ഉണ്ട്.");
+            }
+            els.password.value = "";
+            els.code.value = "";
+            showStep(4);
+            setStatus("");
+            await disconnectQuietly();
+          } catch (err) {
+            await disconnectQuietly();
+            setStatus("");
+            showStep(1);
+            if (cancelled) showError("നിർത്തി. വീണ്ടും തുടങ്ങണമെങ്കിൽ കോഡ് അയക്കൂ.");
+            else if (fatalMessage) showError(fatalMessage, rawOf(err));
+            else showError(friendlyError(err), rawOf(err));
+          } finally {
+            setBusy(false);
+          }
+        });
+
+        function copyFrom(textarea, btn, label) {
+          var text = textarea.value;
+          if (!text) return;
+          function done() {
+            var old = btn.textContent;
+            btn.textContent = "പകർത്തി";
+            setTimeout(function () { btn.textContent = old; }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); });
+          } else fallback();
+          function fallback() {
+            textarea.focus();
+            textarea.select();
+            textarea.setSelectionRange(0, text.length);
+            try { document.execCommand("copy"); done(); }
+            catch (e) { showError("പകർത്താൻ പറ്റിയില്ല. സ്ട്രിംഗ് മുഴുവൻ തിരഞ്ഞെടുത്ത് സ്വയം പകർത്തൂ."); }
+          }
+        }
+        $("copyTelethon").addEventListener("click", function () { copyFrom(els.outTelethon, this); });
+        $("copyPyrogram").addEventListener("click", function () { copyFrom(els.outPyrogram, this); });
+        $("copyGramjs").addEventListener("click", function () { copyFrom(els.outGramjs, this); });
+
+        $("againBtn").addEventListener("click", async function () {
+          await disconnectQuietly();
+          els.apiId.value = ""; els.apiHash.value = ""; els.phone.value = "";
+          els.code.value = ""; els.password.value = "";
+          els.outTelethon.value = ""; els.outPyrogram.value = ""; els.outGramjs.value = "";
+          clearError(); setStatus("");
+          showStep(1);
+        });
+
+        // പരിശോധനയ്ക്ക് വേണ്ടി മാത്രം: ഫോർമാറ്റ് ഫംഗ്ഷനുകൾ പുറത്ത് കാണിക്കാം
+        window.__tgSessionFormats = { telethonString: telethonString, pyrogramString: pyrogramString };
+
+        showStep(1);
+        preload();
+      })();
+    </script>
+  </body>
+</html>
