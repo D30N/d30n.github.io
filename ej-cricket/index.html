@@ -86,6 +86,18 @@
   .mrow .lose{color:var(--muted)}
   .resline{padding:0 14px 12px;font-size:13px;color:var(--muted);line-height:1.7}
   .resline b{color:var(--green)}
+  .mcard{padding:14px 16px;border-top:1px solid rgba(255,255,255,.06)}
+  .mcard:first-child{border-top:0}
+  .mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+  .mhead .mstatus{flex:none;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px}
+  .trow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:4px 0;font-size:16px;line-height:1.35}
+  .trow .tname{flex:1;min-width:0;text-align:left}
+  .trow .tscore{flex:none;min-width:64px;text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+  .trow.win{font-weight:800;color:#fff}
+  .trow.lose{color:var(--muted)}
+  .trow .tscore.pending{color:var(--muted);font-weight:700}
+  .mres{margin-top:9px;font-size:13px;color:var(--muted);line-height:1.7;text-align:left}
+  .mres b{color:var(--green)}
   .ko-round{margin-top:16px}
   .ko-round h3{font-size:13px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:10px}
   .ko-grid{display:grid;gap:10px}
@@ -153,26 +165,46 @@
   <h2><span class="bar"></span>Results</h2>
   <div class="hint">League matches completed so far.</div>
   <div class="card">
-    <div class="matches">
-      <div class="mrow"><span class="no">08:30</span><span class="p1 win">EJ Indians</span><span class="sc">80/2 – 73/3</span><span class="p2 lose">EJ Royals</span></div>
+    <div class="mcard">
+      <div class="mhead"><span>08:30 · League · Pool 1</span><span class="mstatus">Result</span></div>
+      <div class="trow lose"><span class="tname">EJ Royals</span><span class="tscore">73/3</span></div>
+      <div class="trow win"><span class="tname">EJ Indians</span><span class="tscore">80/2</span></div>
+      <div class="mres"><b>EJ Indians won by 7 runs.</b> Unni 58* (19) · Ajith Thankkachan 34* (9) · Kannan Falcon 21 (14) · Sarathkumar Pr 2/8 · RR: Indians 16.00, Royals 14.60</div>
     </div>
-    <div class="resline"><b>EJ Indians won by 7 runs.</b> Unni 58* (19) · Ajith Thankkachan 34* (9) · Kannan Falcon 21 (14) · Sarathkumar Pr 2/8 · RR: Indians 16.00, Royals 14.60</div>
-    <div class="matches">
-      <div class="mrow"><span class="no">09:15</span><span class="p1 win">EJ Super Giants</span><span class="sc">65/5 – 49/4</span><span class="p2 lose">EJ Kings XI</span></div>
+    <div class="mcard">
+      <div class="mhead"><span>09:15 · League · Pool 2</span><span class="mstatus">Result</span></div>
+      <div class="trow lose"><span class="tname">EJ Kings XI</span><span class="tscore">49/4</span></div>
+      <div class="trow win"><span class="tname">EJ Super Giants</span><span class="tscore">65/5</span></div>
+      <div class="mres"><b>EJ Super Giants won by 16 runs.</b> Rejith dj 54 (15) · Anoop Chandran 17 (7) · Anandhu T U 14* (6) · Abdu 2/8 · Anoop Chandran 2/14 · RR: Super Giants 13.00, Kings XI 9.80</div>
     </div>
-    <div class="resline"><b>EJ Super Giants won by 16 runs.</b> Rejith dj 54 (15) · Anoop Chandran 17 (7) · Anandhu T U 14* (6) · Abdu 2/8 · Anoop Chandran 2/14 · RR: Super Giants 13.00, Kings XI 9.80</div>
   </div>
 </section>
 
 <section>
   <h2><span class="bar"></span>Fixtures</h2>
   <div class="hint">Remaining league matches.</div>
-  <div class="card"><div class="matches">
-    <div class="mrow"><span class="no">10:00</span><span class="p1">EJ Indians</span><span class="sc pending">vs</span><span class="p2">EJ Royal Challengers</span></div>
-    <div class="mrow"><span class="no">10:45</span><span class="p1">EJ Kings XI</span><span class="sc pending">vs</span><span class="p2">EJ Super Kings</span></div>
-    <div class="mrow"><span class="no">11:30</span><span class="p1">EJ Royals</span><span class="sc pending">vs</span><span class="p2">EJ Royal Challengers</span></div>
-    <div class="mrow"><span class="no">12:15</span><span class="p1">EJ Super Giants</span><span class="sc pending">vs</span><span class="p2">EJ Super Kings</span></div>
-  </div></div>
+  <div class="card">
+    <div class="mcard">
+      <div class="mhead"><span>10:00 · League · Pool 1</span><span class="mstatus">Scheduled</span></div>
+      <div class="trow "><span class="tname">EJ Indians</span><span class="tscore pending">—</span></div>
+      <div class="trow "><span class="tname">EJ Royal Challengers</span><span class="tscore pending">—</span></div>
+    </div>
+    <div class="mcard">
+      <div class="mhead"><span>10:45 · League · Pool 2</span><span class="mstatus">Scheduled</span></div>
+      <div class="trow "><span class="tname">EJ Kings XI</span><span class="tscore pending">—</span></div>
+      <div class="trow "><span class="tname">EJ Super Kings</span><span class="tscore pending">—</span></div>
+    </div>
+    <div class="mcard">
+      <div class="mhead"><span>11:30 · League · Pool 1</span><span class="mstatus">Scheduled</span></div>
+      <div class="trow "><span class="tname">EJ Royals</span><span class="tscore pending">—</span></div>
+      <div class="trow "><span class="tname">EJ Royal Challengers</span><span class="tscore pending">—</span></div>
+    </div>
+    <div class="mcard">
+      <div class="mhead"><span>12:15 · League · Pool 2</span><span class="mstatus">Scheduled</span></div>
+      <div class="trow "><span class="tname">EJ Super Giants</span><span class="tscore pending">—</span></div>
+      <div class="trow "><span class="tname">EJ Super Kings</span><span class="tscore pending">—</span></div>
+    </div>
+  </div>
 </section>
 
 <section>

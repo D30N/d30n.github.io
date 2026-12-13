@@ -95,6 +95,19 @@ html[data-theme="light"] .warn{color:#92400e}
 .cap .ico{font-size:30px}
 .cap .who{flex:1}.cap .who b{font-size:17px}
 .cap .val{font-size:22px;font-weight:900;color:var(--gold)}
+.mcard{padding:14px 16px;border-top:1px solid var(--line);cursor:pointer}
+.mcard:first-child{border-top:0}
+.mcard:hover{background:rgba(255,210,31,.04)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+.mhead .mstatus{flex:none;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:4px 0;font-size:16px;line-height:1.35}
+.trow .tname{flex:1;min-width:0;text-align:left}
+.trow .tscore{flex:none;min-width:64px;text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.trow.win{font-weight:800}
+.trow.lose{color:var(--muted)}
+.trow .tscore.pending{color:var(--muted);font-weight:700}
+.mres{margin-top:9px;font-size:13px;color:var(--muted);line-height:1.6;text-align:left}
+.mres b{color:var(--green)}
 footer{margin-top:40px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .modal.open{display:flex}
@@ -349,10 +362,16 @@ function pointsHTML(pool,color){
 function matchRow(m){
  const r=matchResult(m);
  const nameA=m.teamA?teamName(m.teamA):(m.labelA||"TBC"), nameB=m.teamB?teamName(m.teamB):(m.labelB||"TBC");
- const score=m.innings.length>=2?m.innings[0].total+"/"+m.innings[0].wickets+" – "+m.innings[1].total+"/"+m.innings[1].wickets:"vs";
+ const innA=m.innings.find(i=>i.team===m.teamA), innB=m.innings.find(i=>i.team===m.teamB);
+ const scoreA=innA?innA.total+"/"+innA.wickets:"—", scoreB=innB?innB.total+"/"+innB.wickets:"—";
  const clsA=r&&r.winner===m.teamA?"win":r?"lose":"", clsB=r&&r.winner===m.teamB?"win":r?"lose":"";
- return `<div class="mrow" onclick="centreMatch='${m.id}';go('centre')"><span class="no">${esc(m.time)}</span><span class="p1 ${clsA}">${esc(nameA)}</span><span class="sc ${m.innings.length<2?"pending":""}">${score}</span><span class="p2 ${clsB}">${esc(nameB)}</span></div>
- ${r?`<div class="resline"><b>${esc(r.text)}.</b> ${esc(m.stage)}${m.potm?" · Player of the Match: "+esc(m.potm):""}</div>`:`<div class="resline">${esc(m.stage)}${m.pool?" · "+esc(m.pool):""} · ${m.status==="completed"?"Result awaited":"Scheduled"}</div>`}`;
+ const status=r?"Result":(m.status==="completed"?"Awaited":"Scheduled");
+ return `<div class="mcard" onclick="centreMatch='${m.id}';go('centre')">
+ <div class="mhead"><span>${esc(m.time)} · ${esc(m.stage)}${m.pool?" · "+esc(m.pool):""}</span><span class="mstatus">${status}</span></div>
+ <div class="trow ${clsA}"><span class="tname">${esc(nameA)}</span><span class="tscore ${innA?"":"pending"}">${scoreA}</span></div>
+ <div class="trow ${clsB}"><span class="tname">${esc(nameB)}</span><span class="tscore ${innB?"":"pending"}">${scoreB}</span></div>
+ ${r?`<div class="mres"><b>${esc(r.text)}.</b>${m.potm?" Player of the Match: "+esc(m.potm):""}</div>`:""}
+ </div>`;
 }
 function viewDashboard(){
  const ms=completed(), bat=battingAgg().sort((a,b)=>b.runs-a.runs), bowl=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ);
