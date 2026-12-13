@@ -253,6 +253,12 @@
       .copy-row button { flex: 1; }
       details { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
       summary { cursor: pointer; font-weight: 700; min-height: 36px; padding: 6px 0; }
+      #debugLog {
+        font-family: var(--mono); font-size: 0.76rem; line-height: 1.55;
+        background: var(--field); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px; margin: 10px 0 0; max-height: 300px; overflow: auto;
+        white-space: pre-wrap; word-break: break-word; color: var(--muted);
+      }
       .after { color: var(--muted); font-size: 0.94rem; margin-top: 18px; }
       footer { text-align: center; margin-top: 26px; font-size: 0.95rem; }
       footer a { color: var(--blue-dark); text-decoration: underline; font-weight: 600; padding: 8px 4px; display: inline-block; }
@@ -359,6 +365,13 @@
 
         <div class="status" id="status" role="status" aria-live="polite"><span class="spinner"></span><span id="statusText"></span></div>
         <div class="error" id="errorBox" role="alert"></div>
+
+        <details id="debugBox">
+          <summary data-i18n="debugSummary">വിശദാംശങ്ങൾ (debug)</summary>
+          <p class="hint" data-i18n="debugNote">കണക്ഷന്റെ ഓരോ ഘട്ടവും ഇവിടെ കാണാം. ഇതിൽ രഹസ്യ വിവരങ്ങളൊന്നുമില്ല — പ്രശ്നം വന്നാൽ ഈ ഭാഗത്തിന്റെ സ്ക്രീൻഷോട്ട് അയക്കാം.</p>
+          <pre id="debugLog" aria-live="off"></pre>
+          <div class="copy-row"><button class="ghost small" id="copyDebug" type="button" data-i18n="copyDebug">Debug log പകർത്തൂ</button></div>
+        </details>
       </div>
 
       <footer><a href="https://deepakdeon.in">This app was made by Deon</a></footer>
@@ -446,7 +459,12 @@
             errAuthCancel: "നിർത്തി.",
             errNetworkMigrate: "ടെലിഗ്രാം സെർവർ മാറേണ്ടി വന്നു. വീണ്ടും ശ്രമിക്കൂ.",
             errNetwork: "ടെലിഗ്രാമിലേക്ക് കണക്ട് ചെയ്യാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് ഉണ്ടോ എന്ന് നോക്കി വീണ്ടും ശ്രമിക്കൂ.",
-            errGeneric: "എന്തോ പിഴച്ചു. വീണ്ടും ശ്രമിക്കൂ."
+            errGeneric: "എന്തോ പിഴച്ചു. വീണ്ടും ശ്രമിക്കൂ.",
+            debugSummary: "വിശദാംശങ്ങൾ (debug)",
+            debugNote: "കണക്ഷന്റെ ഓരോ ഘട്ടവും ഇവിടെ കാണാം. ഇതിൽ രഹസ്യ വിവരങ്ങളൊന്നുമില്ല — പ്രശ്നം വന്നാൽ ഈ ഭാഗത്തിന്റെ സ്ക്രീൻഷോട്ട് അയക്കാം.",
+            copyDebug: "Debug log പകർത്തൂ",
+            errInsecure: "ഈ പേജ് https വിലാസത്തിൽ തന്നെ തുറക്കണം, അല്ലെങ്കിൽ ബ്രൗസർ crypto ഉപയോഗിക്കാൻ സമ്മതിക്കില്ല.",
+            errNoAuthKey: "ടെലിഗ്രാമിലേക്ക് കണക്ട് ആയെങ്കിലും auth key ഉണ്ടായില്ല, അതുകൊണ്ട് നിർത്തി. വീണ്ടും ശ്രമിക്കൂ — അടുത്ത ശ്രമത്തിൽ മറ്റൊരു ടെലിഗ്രാം സെർവർ (DC) ഉപയോഗിക്കും."
           },
           en: {
             metaDesc: "Create a Telegram session string right from your phone. Your details go directly to Telegram only.",
@@ -525,7 +543,12 @@
             errAuthCancel: "Cancelled.",
             errNetworkMigrate: "Telegram needed to switch servers. Try again.",
             errNetwork: "Could not connect to Telegram. Check your internet and try again.",
-            errGeneric: "Something went wrong. Try again."
+            errGeneric: "Something went wrong. Try again.",
+            debugSummary: "Details (debug)",
+            debugNote: "Each connection step is shown here. It contains no secret information — if something fails, you can send a screenshot of this part.",
+            copyDebug: "Copy debug log",
+            errInsecure: "This page must be opened over https, otherwise the browser will not allow crypto.",
+            errNoAuthKey: "Connected to Telegram but no auth key was created, so this attempt was stopped. Retry — the next attempt will use a different Telegram server (DC)."
           }
         };
 
@@ -582,8 +605,52 @@
           libDot: $("libDot"), libText: $("libText"), libRetry: $("libRetry"),
           accountInfo: $("accountInfo"),
           outTelethon: $("outTelethon"), outPyrogram: $("outPyrogram"), outGramjs: $("outGramjs"),
-          langMl: $("langMl"), langEn: $("langEn"), metaDesc: $("metaDesc")
+          langMl: $("langMl"), langEn: $("langEn"), metaDesc: $("metaDesc"),
+          debugBox: $("debugBox"), debugLog: $("debugLog"), copyDebug: $("copyDebug")
         };
+
+        // Debug log: കണക്ഷന്റെ ഓരോ ഘട്ടവും (WebSocket തുറന്നത്, auth key
+        // ഉണ്ടായത്, sendCode അയച്ചത്, raw പിഴവ്) ഇവിടെ കാണാം.
+        // രഹസ്യ വിവരങ്ങൾ (API hash, നമ്പർ, കോഡ്, പാസ്‌വേഡ്, സെഷൻ
+        // സ്ട്രിംഗ്) ഒരിക്കലും ഇതിൽ എഴുതരുത്.
+        var debugStartedAt = Date.now();
+        var debugLines = [];
+        function debugLog(message) {
+          var secs = ((Date.now() - debugStartedAt) / 1000).toFixed(1);
+          debugLines.push("[" + secs + "s] " + message);
+          if (debugLines.length > 120) debugLines.splice(0, debugLines.length - 120);
+          els.debugLog.textContent = debugLines.join("\n");
+          els.debugLog.scrollTop = els.debugLog.scrollHeight;
+        }
+        // WebSocket ഘട്ടങ്ങൾ കാണാൻ: GramJS തുറക്കുന്ന socket-ന്റെ
+        // open/message/error/close മാത്രം രേഖപ്പെടുത്തും, ഉള്ളടക്കമല്ല.
+        (function instrumentWebSocket() {
+          var OrigWebSocket = window.WebSocket;
+          if (!OrigWebSocket) { debugLog("WebSocket: not available in this browser"); return; }
+          function LoggedWebSocket(url, protocols) {
+            var ws = protocols ? new OrigWebSocket(url, protocols) : new OrigWebSocket(url);
+            var messages = 0;
+            debugLog("WebSocket: connecting to " + url);
+            ws.addEventListener("open", function () { debugLog("WebSocket: open"); });
+            ws.addEventListener("message", function (ev) {
+              messages++;
+              var size = ev.data && typeof ev.data.size === "number" ? ev.data.size
+                : ev.data && typeof ev.data.byteLength === "number" ? ev.data.byteLength : "?";
+              if (messages <= 6) debugLog("WebSocket: message #" + messages + " (" + size + " bytes)");
+            });
+            ws.addEventListener("error", function () { debugLog("WebSocket: error"); });
+            ws.addEventListener("close", function (ev) {
+              debugLog("WebSocket: closed (code " + ev.code + (ev.reason ? ", " + ev.reason : "") + ", " + messages + " messages received)");
+            });
+            return ws;
+          }
+          LoggedWebSocket.prototype = OrigWebSocket.prototype;
+          LoggedWebSocket.CONNECTING = OrigWebSocket.CONNECTING;
+          LoggedWebSocket.OPEN = OrigWebSocket.OPEN;
+          LoggedWebSocket.CLOSING = OrigWebSocket.CLOSING;
+          LoggedWebSocket.CLOSED = OrigWebSocket.CLOSED;
+          window.WebSocket = LoggedWebSocket;
+        })();
 
         var gramPromise = null;
         var client = null;
@@ -604,6 +671,85 @@
         var errorSpec = null;
         var pwHintValue = null;
         var accountParts = null;
+
+        // *** പ്രധാന തിരുത്തം / THE FIX ***
+        // GramJS-ന്റെ CryptoFile.js Node-ന്റെ "crypto" module ആണ്
+        // require ചെയ്യുന്നത്. ബ്രൗസറിൽ webpack ആണെങ്കിൽ അത്
+        // GramJS-ന്റെ തന്നെ browser crypto (telegram/crypto/crypto.js)
+        // ആയി മാറും; പക്ഷേ esm.sh അതിന് പകരം unenv-ന്റെ node/crypto
+        // polyfill തരുന്നു, അതിൽ createHash / pbkdf2Sync എന്നിവ
+        // "[unenv] ... is not implemented yet!" എന്ന് throw ചെയ്യും.
+        // അതുകൊണ്ടാണ് WebSocket തുറന്ന് സെർവർ മറുപടി തന്നിട്ടും
+        // auth key ഉണ്ടാക്കുന്നിടത്ത് (SHA1 വേണം) കുടുങ്ങിയിരുന്നത്.
+        // പരിഹാരം: GramJS import ചെയ്യുന്നതിന് മുമ്പ് അതേ
+        // https://esm.sh/node/crypto.mjs module-ന്റെ default object-ൽ
+        // WebCrypto ഉപയോഗിച്ചുള്ള ശരിയായ ഫംഗ്ഷനുകൾ വെക്കുക.
+        // Bundle-ഉം "/node/crypto.mjs" എന്ന അതേ URL തന്നെയാണ്
+        // import ചെയ്യുന്നത്, അതുകൊണ്ട് ഒരേ module instance ആയിരിക്കും.
+        async function patchNodeCrypto() {
+          if (!window.crypto || !window.crypto.subtle) {
+            throw new Error("TG_INSECURE");
+          }
+          var mod = await import("https://esm.sh/node/crypto.mjs");
+          var def = mod && mod.default;
+          if (!def) throw new Error("node/crypto polyfill has no default export");
+          var subtleNames = { sha1: "SHA-1", sha256: "SHA-256", sha512: "SHA-512" };
+          def.randomBytes = function (count, callback) {
+            var bytes = new Uint8Array(count);
+            for (var offset = 0; offset < count; offset += 65536) {
+              window.crypto.getRandomValues(bytes.subarray(offset, offset + 65536));
+            }
+            var buf = globalThis.Buffer.from(bytes);
+            if (typeof callback === "function") { callback(null, buf); return undefined; }
+            return buf;
+          };
+          def.createHash = function (algorithm) {
+            var chunks = [];
+            var hash = {
+              update: function (data) {
+                chunks.push(new Uint8Array(data));
+                return hash;
+              },
+              digest: async function (encoding) {
+                var total = 0;
+                chunks.forEach(function (c) { total += c.length; });
+                var all = new Uint8Array(total);
+                var pos = 0;
+                chunks.forEach(function (c) { all.set(c, pos); pos += c.length; });
+                var name = subtleNames[String(algorithm).toLowerCase()];
+                if (!name) throw new Error("Unsupported hash algorithm: " + algorithm);
+                var out = globalThis.Buffer.from(await window.crypto.subtle.digest(name, all));
+                return encoding ? out.toString(encoding) : out;
+              }
+            };
+            return hash;
+          };
+          // GramJS 2FA-ക്ക് pbkdf2Sync(password, salt, 100000, 64, "sha512")
+          // വിളിച്ച് await ചെയ്യുന്നു; WebCrypto async ആയതുകൊണ്ട്
+          // Promise തിരിച്ചുതരുന്നതാണ് GramJS-ന്റെ browser crypto-യും
+          // ചെയ്യുന്നത്.
+          def.pbkdf2Sync = async function (password, salt, iterations, keylen, digest) {
+            var key = await window.crypto.subtle.importKey(
+              "raw", new Uint8Array(password), { name: "PBKDF2" }, false, ["deriveBits"]);
+            var bits = await window.crypto.subtle.deriveBits({
+              name: "PBKDF2",
+              hash: subtleNames[String(digest || "sha512").toLowerCase()] || "SHA-512",
+              salt: new Uint8Array(salt),
+              iterations: iterations
+            }, key, (keylen || 64) * 8);
+            return globalThis.Buffer.from(bits);
+          };
+          // സ്വയം പരിശോധന: SHA1("abc") അറിയാവുന്ന വിലയാണോ എന്ന് നോക്കും.
+          // Patch പറ്റിയില്ലെങ്കിൽ ഇവിടെ തന്നെ വ്യക്തമായി പിഴയ്ക്കും,
+          // കണക്ഷനിൽ കുടുങ്ങി നിൽക്കില്ല.
+          var check = def.createHash("sha1");
+          check.update(new Uint8Array([97, 98, 99]));
+          var hex = (await check.digest()).toString("hex");
+          if (hex !== "a9993e364706816aba3e25717850c26c9cd0d89d") {
+            throw new Error("crypto self-test failed (sha1 mismatch)");
+          }
+          debugLog("crypto: createHash/pbkdf2Sync/randomBytes patched, sha1 self-test OK");
+        }
 
         async function installNodeGlobals() {
           if (!globalThis.global) globalThis.global = globalThis;
@@ -639,19 +785,25 @@
               };
             }
           }
+          debugLog("Buffer/process polyfills ready");
+          await patchNodeCrypto();
         }
 
         function loadGram() {
           if (gramPromise) return gramPromise;
           gramPromise = (async function () {
+            debugLog("library: loading GramJS from esm.sh");
             await installNodeGlobals();
             var lastErr = null;
             for (var i = 0; i < GRAM_URLS.length; i++) {
               try {
                 var mod = await import(GRAM_URLS[i]);
-                if (mod && mod.TelegramClient && mod.sessions && mod.sessions.StringSession) return mod;
+                if (mod && mod.TelegramClient && mod.sessions && mod.sessions.StringSession) {
+                  debugLog("library: GramJS loaded");
+                  return mod;
+                }
                 lastErr = new Error("Library loaded but TelegramClient missing");
-              } catch (e) { lastErr = e; }
+              } catch (e) { lastErr = e; debugLog("library: load attempt failed: " + rawOf(e)); }
             }
             throw lastErr || new Error("Library failed to load");
           })();
@@ -679,9 +831,10 @@
             if (token !== preloadToken) return;
             libState = "ready";
             renderLibStatus();
-          }).catch(function () {
+          }).catch(function (e) {
             if (token !== preloadToken) return;
             libState = "fail";
+            debugLog("library: failed to load: " + rawOf(e));
             renderLibStatus();
           });
         }
@@ -767,6 +920,8 @@
             els.errorBox.appendChild(btn);
           }
           els.errorBox.classList.add("show");
+          // പിഴവ് വന്നാൽ debug ഭാഗം തുറന്നു കാണിക്കും, സ്ക്രീൻഷോട്ട് എടുക്കാൻ എളുപ്പമാകും
+          if (els.debugBox) els.debugBox.open = true;
         }
         function showError(key, vars, raw, retryable) {
           errorSpec = { key: key, vars: vars, raw: raw, retryable: !!retryable };
@@ -823,6 +978,8 @@
         function friendlyErrorSpec(err) {
           var msg = (err && (err.errorMessage || err.message)) || String(err || "");
           if (msg.indexOf("TG_TIMEOUT") !== -1) return { key: "errTimeout" };
+          if (msg.indexOf("TG_INSECURE") !== -1) return { key: "errInsecure" };
+          if (msg.indexOf("TG_NO_AUTHKEY") !== -1) return { key: "errNoAuthKey" };
           var flood = msg.match(/FLOOD_WAIT_(\d+)/);
           if (flood) return { key: "errFlood", vars: { secs: parseInt(flood[1], 10) } };
           var map = {
@@ -901,6 +1058,7 @@
 
         function waitForCode(attempt) {
           disarmWatchdog();
+          debugLog("phase: code sent by Telegram, waiting for user to enter it");
           showStep(2);
           if (!codeSentThisAttempt) {
             codeSentThisAttempt = true;
@@ -916,6 +1074,7 @@
         }
         function waitForPassword(hint, attempt) {
           disarmWatchdog();
+          debugLog("phase: code accepted, 2FA password needed");
           showStep(3);
           setStatus("statusPwNeeded", null, { spin: false });
           els.password.value = "";
@@ -931,6 +1090,7 @@
           var code = els.code.value.replace(/\D/g, "");
           if (!code) { showError("errEnterCode"); return; }
           clearError();
+          debugLog("phase: user submitted code, verifying (auth.signIn)");
           setStatus("statusCodeChecking", null, { tick: true });
           armWatchdog();
           if (codeResolve) { var r = codeResolve; codeResolve = null; r(code); }
@@ -940,6 +1100,7 @@
         els.pwBtn.addEventListener("click", function () {
           if (!els.password.value) { showError("errEnterPassword"); return; }
           clearError();
+          debugLog("phase: user submitted 2FA password, verifying");
           setStatus("statusPwChecking", null, { tick: true });
           armWatchdog();
           if (passwordResolve) { var r = passwordResolve; passwordResolve = null; r(els.password.value); }
@@ -971,26 +1132,50 @@
           var dcId = DC_ORDER[dcIndex % DC_ORDER.length];
           var session = new gram.sessions.StringSession("");
           session.setDC(dcId, DC_HOSTS[dcId], 443);
+          // GramJS-ന്റെ സ്വന്തം log (auth_key ഉണ്ടായത്, Send auth.SendCode
+          // പോലുള്ള ഘട്ടങ്ങൾ) debug ഭാഗത്തേക്ക് കൊണ്ടുവരും. ഇതിൽ
+          // രഹസ്യ വിവരങ്ങൾ വരില്ല, request-ന്റെ പേര് മാത്രമേ വരൂ.
+          var gramLogger = null;
+          if (gram.Logger) {
+            gramLogger = new gram.Logger("debug");
+            gramLogger.log = function (level, message) {
+              debugLog("GramJS " + level + ": " + message);
+            };
+          }
           client = new gram.TelegramClient(session, apiId, apiHash, {
             connectionRetries: 2,
             retryDelay: 1500,
             requestRetries: 2,
             autoReconnect: true,
             useWSS: true,
+            testServers: false,
             timeout: 15,
             floodSleepThreshold: 0,
             deviceModel: "Deon Session Generator",
             systemVersion: "Web Browser",
             appVersion: "1.0",
             langCode: lang,
-            systemLangCode: lang
+            systemLangCode: lang,
+            baseLogger: gramLogger || undefined
           });
 
+          debugLog("phase: connecting to DC" + dcId + " (" + DC_HOSTS[dcId] + ":443), generating auth key");
           setStatus("statusConnecting", { dc: dcId }, { tick: true });
           armWatchdog();
           await client.connect();
           if (stale()) throw new Error("TG_STALE");
+          // GramJS ചിലപ്പോൾ auth key ഉണ്ടാകാതെയും connect() വിജയിച്ചതായി
+          // തിരിച്ചുവരും; അങ്ങനെ സംഭവിച്ചാൽ sendCode-ൽ കുടുങ്ങി നിൽക്കാതെ
+          // ഇവിടെ തന്നെ വ്യക്തമായി നിർത്തും.
+          var connectedKey = client.session.authKey && client.session.authKey.getKey
+            ? client.session.authKey.getKey() : null;
+          debugLog("phase: connect() returned, auth key " +
+            (connectedKey ? connectedKey.length + " bytes" : "MISSING"));
+          if (!connectedKey || connectedKey.length !== 256) {
+            throw new Error("TG_NO_AUTHKEY");
+          }
 
+          debugLog("phase: connected, sending login code request (auth.sendCode)");
           setStatus("statusConnectedSending", null, { tick: true });
           armWatchdog();
           await client.start({
@@ -1004,6 +1189,7 @@
               return waitForPassword(hint, attempt);
             },
             onError: function (err) {
+              debugLog("phase: login error: " + ((err && err.name) || "Error") + ": " + rawOf(err));
               if (cancelled || stale()) return true;
               var raw = rawOf(err);
               if (raw.indexOf("PHONE_CODE_EXPIRED") !== -1 || raw.indexOf("PHONE_NUMBER_BANNED") !== -1) {
@@ -1018,6 +1204,7 @@
           });
           if (stale()) throw new Error("TG_STALE");
 
+          debugLog("phase: login complete, fetching account info");
           setStatus("statusLoggedIn", null, { tick: true });
           armWatchdog();
           var me = await client.getMe();
@@ -1046,6 +1233,7 @@
           }
           els.password.value = "";
           els.code.value = "";
+          debugLog("phase: session strings created (DC" + finalDcId + ")");
           disarmWatchdog();
           showStep(4);
           setStatus(null);
@@ -1077,6 +1265,7 @@
             await Promise.race([runFlow(attempt, apiId, apiHash, phone), watchdogPromise]);
           } catch (err) {
             var raw = rawOf(err);
+            debugLog("phase: attempt failed: " + ((err && err.name) || "Error") + ": " + raw);
             if (raw.indexOf("TG_STALE") !== -1) return;
             attemptId++;
             disarmWatchdog();
@@ -1089,7 +1278,7 @@
               showError(fatalSpec.key, fatalSpec.vars, raw);
             } else {
               var spec = friendlyErrorSpec(err);
-              var retryable = spec.key === "errTimeout" || spec.key === "errNetwork";
+              var retryable = spec.key === "errTimeout" || spec.key === "errNetwork" || spec.key === "errNoAuthKey";
               if (retryable) {
                 // അടുത്ത ശ്രമത്തിൽ മറ്റൊരു DC; ലൈബ്രറി തന്നെ കുടുങ്ങിയതാണെങ്കിൽ അതും വീണ്ടും ലോഡ് ചെയ്യും
                 dcIndex = (dcIndex + 1) % DC_ORDER.length;
@@ -1124,6 +1313,19 @@
             catch (e) { showError("errCopyFail"); }
           }
         }
+        els.copyDebug.addEventListener("click", function () {
+          var btn = this;
+          var text = debugLines.join("\n");
+          function done() {
+            btn.textContent = t("copied");
+            setTimeout(function () { btn.textContent = t("copyDebug"); }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () { showError("errCopyFail"); });
+          } else {
+            showError("errCopyFail");
+          }
+        });
         $("copyTelethon").addEventListener("click", function () { copyFrom(els.outTelethon, this); });
         $("copyPyrogram").addEventListener("click", function () { copyFrom(els.outPyrogram, this); });
         $("copyGramjs").addEventListener("click", function () { copyFrom(els.outGramjs, this); });
@@ -1146,6 +1348,9 @@
 
         applyLang("ml");
         showStep(1);
+        debugLog("page loaded, secureContext=" + window.isSecureContext +
+          ", crypto.subtle=" + !!(window.crypto && window.crypto.subtle) +
+          ", userAgent=" + navigator.userAgent);
         preload();
       })();
     </script>
