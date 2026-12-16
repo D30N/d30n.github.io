@@ -936,6 +936,126 @@
       html[data-theme="light"] .ar-card--pink .ar-icon-box [fill="#f056c8"]{ fill:#d6339e; }
       html[data-theme="light"] .ar-card--violet .ar-icon-box [stroke="#a78bfa"]{ stroke:#6a54e8; }
       html[data-theme="light"] .ar-card--violet .ar-icon-box [fill="#a78bfa"]{ fill:#6a54e8; }
+
+      /* ===== MONOCHROME: My Projects section (approved minimal redesign) ===== */
+      #links > .sec-tag{ color:#999999; }
+      html[data-theme="light"] #links > .sec-tag{ color:#666666; }
+      #links > h2{
+        font-family:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-weight:800; letter-spacing:-.01em; color:#F5F5F5;
+      }
+      html[data-theme="light"] #links > h2{ color:#111111; }
+      #apps-web-showcase{
+        --ink:#F5F5F5; --muted:#999999; --muted-2:#999999;
+        --lime:#F5F5F5; --lime-bright:#F5F5F5;
+        --violet:#F5F5F5; --violet-bright:#F5F5F5;
+        --card-radius:24px;
+        background:none;
+        color:#F5F5F5;
+      }
+      html[data-theme="light"] #apps-web-showcase{
+        --ink:#111111; --muted:#666666; --muted-2:#666666;
+        --lime:#111111; --lime-bright:#111111;
+        --violet:#111111; --violet-bright:#111111;
+        color:#111111;
+      }
+      #apps-web-showcase .aw-feature{
+        background:#111111;
+        border:1px solid #292929;
+        border-radius:24px;
+        box-shadow:none;
+        transition:border-color .25s ease;
+      }
+      #apps-web-showcase .aw-feature::after{ display:none; }
+      #apps-web-showcase .aw-feature:hover{ border-color:#3d3d3d; }
+      html[data-theme="light"] #apps-web-showcase .aw-feature{
+        background:#FFFFFF;
+        border-color:#E5E5E5;
+        box-shadow:none;
+      }
+      html[data-theme="light"] #apps-web-showcase .aw-feature:hover{ border-color:#c9c9c9; }
+      #apps-web-showcase .aw-deco{ display:none; }
+      #apps-web-showcase .aw-icon-box{
+        background:transparent;
+        border:1px solid #292929;
+        box-shadow:none;
+        color:#F5F5F5;
+      }
+      #apps-web-showcase .aw-icon-box svg{ stroke:currentColor; }
+      html[data-theme="light"] #apps-web-showcase .aw-icon-box{
+        background:transparent;
+        border-color:#E5E5E5;
+        box-shadow:none;
+        color:#111111;
+      }
+      html[data-theme="light"] #apps-web-showcase .aw-icon-box svg{ stroke:currentColor; }
+      #apps-web-showcase .aw-divider{ background:#292929; }
+      html[data-theme="light"] #apps-web-showcase .aw-divider{ background:#E5E5E5; }
+      #apps-web-showcase .aw-head-text h2{ color:#F5F5F5; }
+      #apps-web-showcase .aw-count{ color:#F5F5F5; font-weight:600; }
+      #apps-web-showcase .aw-sub{ color:#999999; }
+      html[data-theme="light"] #apps-web-showcase .aw-head-text h2{ color:#111111; }
+      html[data-theme="light"] #apps-web-showcase .aw-count{ color:#111111; }
+      html[data-theme="light"] #apps-web-showcase .aw-sub{ color:#666666; }
+      #apps-web-showcase .aw-arrow-btn{
+        border:1px solid #292929;
+        background:transparent;
+        box-shadow:none;
+        color:#F5F5F5;
+      }
+      #apps-web-showcase .aw-arrow-btn svg{ stroke:currentColor; }
+      #apps-web-showcase .aw-arrow-btn:hover{ background:#1a1a1a; border-color:#3d3d3d; }
+      #apps-web-showcase .aw-arrow-btn:focus-visible{ outline:2px solid #F5F5F5; outline-offset:3px; }
+      html[data-theme="light"] #apps-web-showcase .aw-arrow-btn{
+        border-color:#E5E5E5;
+        background:transparent;
+        box-shadow:none;
+        color:#111111;
+      }
+      html[data-theme="light"] #apps-web-showcase .aw-arrow-btn svg{ stroke:currentColor; }
+      html[data-theme="light"] #apps-web-showcase .aw-arrow-btn:hover{ background:#F7F7F7; border-color:#c9c9c9; }
+      html[data-theme="light"] #apps-web-showcase .aw-arrow-btn:focus-visible{ outline-color:#111111; }
+      #apps-web-showcase .aw-preview{
+        background:#0A0A0A;
+        border:1px solid #292929;
+        box-shadow:none;
+      }
+      html[data-theme="light"] #apps-web-showcase .aw-preview{
+        background:#F7F7F7;
+        border-color:#E5E5E5;
+        box-shadow:none;
+      }
+      #apps-web-showcase .aw-app-tile{
+        border:1px solid #292929;
+        box-shadow:none;
+        overflow:hidden;
+      }
+      html[data-theme="light"] #apps-web-showcase .aw-app-tile{
+        border-color:#E5E5E5;
+        box-shadow:none;
+      }
+      #apps-web-showcase .aw-thumb{
+        background:#111111;
+        border:1px solid #292929;
+        box-shadow:none;
+      }
+      #apps-web-showcase .aw-thumb .aw-bar{ background:#1a1a1a; border-bottom:1px solid #292929; }
+      #apps-web-showcase .aw-thumb .aw-bar i{ background:#4d4d4d; }
+      #apps-web-showcase .aw-thumb .aw-bar .aw-url{ background:#2e2e2e; }
+      html[data-theme="light"] #apps-web-showcase .aw-thumb{
+        background:#FFFFFF;
+        border-color:#E5E5E5;
+        box-shadow:none;
+      }
+      html[data-theme="light"] #apps-web-showcase .aw-thumb .aw-bar{ background:#F7F7F7; border-bottom-color:#E5E5E5; }
+      html[data-theme="light"] #apps-web-showcase .aw-thumb .aw-bar i{ background:#c9c9c9; }
+      html[data-theme="light"] #apps-web-showcase .aw-thumb .aw-bar .aw-url{ background:#E5E5E5; }
+      @media (max-width:680px){
+        #apps-web-showcase .aw-right-stack{ width:auto; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        #apps-web-showcase .aw-feature{ transition:none; }
+      }
     </style>
 <script>try{if(localStorage.getItem('dd-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style>
@@ -1181,7 +1301,7 @@
 <!-- Links -->
 <section id="links">
   <div class="sec-tag reveal">// all my works</div>
-  <h2 class="reveal">My <em>Projects</em></h2>
+  <h2 class="reveal">My Projects</h2>
 <div id="apps-web-showcase">
 
       <!-- ================= MY APPS ================= -->
@@ -1189,7 +1309,7 @@
         <div class="aw-card-top">
           <div class="aw-head-group">
             <div class="aw-icon-box" aria-hidden="true">
-              <svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="#c9f73a" stroke-width="4.5" stroke-linejoin="round">
+              <svg width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round">
                 <rect x="5" y="5" width="16" height="16" rx="4.5"/>
                 <rect x="27" y="5" width="16" height="16" rx="4.5"/>
                 <rect x="5" y="27" width="16" height="16" rx="4.5"/>
@@ -1205,39 +1325,8 @@
           </div>
           <div class="aw-spacer"></div>
           <div class="aw-right-stack">
-            <div class="aw-deco aw-deco-android" aria-hidden="true">
-              <svg viewBox="0 0 220 168" width="100%" role="presentation">
-                <defs>
-                  <radialGradient id="andHead" cx="38%" cy="24%" r="85%">
-                    <stop offset="0%" stop-color="#d6f78a"/>
-                    <stop offset="38%" stop-color="#a8d63e"/>
-                    <stop offset="78%" stop-color="#7fb327"/>
-                    <stop offset="100%" stop-color="#679c1d"/>
-                  </radialGradient>
-                  <linearGradient id="andFade" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="55%" stop-color="#000" stop-opacity="0"/>
-                    <stop offset="100%" stop-color="#000" stop-opacity="1"/>
-                  </linearGradient>
-                  <mask id="andMask">
-                    <rect x="0" y="0" width="220" height="168" fill="#fff"/>
-                    <rect x="0" y="118" width="220" height="50" fill="url(#andFade)"/>
-                  </mask>
-                </defs>
-                <g mask="url(#andMask)">
-                  <line x1="72" y1="42" x2="54" y2="14" stroke="#8fc431" stroke-width="9" stroke-linecap="round"/>
-                  <line x1="148" y1="42" x2="166" y2="14" stroke="#8fc431" stroke-width="9" stroke-linecap="round"/>
-                  <circle cx="52" cy="12" r="8" fill="#a8d63e"/>
-                  <circle cx="168" cy="12" r="8" fill="#a8d63e"/>
-                  <path d="M28 168 V104 C28 62 66 38 110 38 C154 38 192 62 192 104 V168 Z" fill="url(#andHead)"/>
-                  <ellipse cx="76" cy="66" rx="34" ry="16" fill="#fff" opacity=".28"/>
-                  <circle cx="76" cy="96" r="8.5" fill="#22330d"/>
-                  <circle cx="144" cy="96" r="8.5" fill="#22330d"/>
-                  <path d="M52 132 C76 144 144 144 168 132" stroke="#4d7413" stroke-width="7" stroke-linecap="round" fill="none"/>
-                </g>
-              </svg>
-            </div>
             <a class="aw-arrow-btn" href="apps/" aria-label="View all apps">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5 19.5 12 13 18.5"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5 19.5 12 13 18.5"/></svg>
             </a>
           </div>
         </div>
@@ -1264,7 +1353,7 @@
         <div class="aw-card-top">
           <div class="aw-head-group">
             <div class="aw-icon-box" aria-hidden="true">
-              <svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="#b3a6ff" stroke-width="3.2" stroke-linecap="round">
+              <svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
                 <circle cx="24" cy="24" r="17.5"/>
                 <ellipse cx="24" cy="24" rx="8.5" ry="17.5"/>
                 <path d="M6.8 17.5 h34.4 M6.8 30.5 h34.4"/>
@@ -1279,38 +1368,8 @@
           </div>
           <div class="aw-spacer"></div>
           <div class="aw-right-stack">
-            <div class="aw-deco aw-deco-browser" aria-hidden="true">
-              <svg viewBox="0 0 260 190" width="100%" role="presentation">
-                <defs>
-                  <linearGradient id="winBody" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#4b367d" stop-opacity=".92"/>
-                    <stop offset="100%" stop-color="#241a45" stop-opacity=".92"/>
-                  </linearGradient>
-                  <linearGradient id="winFade" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="58%" stop-color="#000" stop-opacity="0"/>
-                    <stop offset="100%" stop-color="#000" stop-opacity="1"/>
-                  </linearGradient>
-                  <mask id="winMask">
-                    <rect x="0" y="0" width="260" height="190" fill="#fff"/>
-                    <rect x="0" y="128" width="260" height="62" fill="url(#winFade)"/>
-                  </mask>
-                </defs>
-                <g mask="url(#winMask)">
-                  <rect x="14" y="14" width="232" height="168" rx="18" fill="url(#winBody)" stroke="#9d8cff" stroke-opacity=".55" stroke-width="2"/>
-                  <circle cx="40" cy="38" r="6.5" fill="#ff5f57"/>
-                  <circle cx="62" cy="38" r="6.5" fill="#febc2e"/>
-                  <circle cx="84" cy="38" r="6.5" fill="#28c840"/>
-                  <rect x="36" y="66" width="86" height="13" rx="6.5" fill="#cabdff" opacity=".5"/>
-                  <rect x="36" y="90" width="118" height="11" rx="5.5" fill="#cabdff" opacity=".32"/>
-                  <rect x="36" y="111" width="98" height="11" rx="5.5" fill="#cabdff" opacity=".22"/>
-                  <rect x="140" y="62" width="86" height="66" rx="10" fill="#7c5dfa" opacity=".85"/>
-                  <circle cx="160" cy="80" r="5" fill="#e6deff" opacity=".9"/>
-                  <path d="M152 122 L174 98 L186 110 L196 100 L218 122 Z" fill="#e6deff" opacity=".92"/>
-                </g>
-              </svg>
-            </div>
             <a class="aw-arrow-btn" href="websites/" aria-label="View all web projects">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5 19.5 12 13 18.5"/></svg>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5 19.5 12 13 18.5"/></svg>
             </a>
           </div>
         </div>
