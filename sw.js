@@ -1,4 +1,4 @@
-const C = 'dd-cache-v5';
+const C = 'dd-cache-v6';
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(ks){
