@@ -1,7 +1,7 @@
 {
-  "versionName": "1.1.3",
-  "versionCode": 5,
-  "apkUrl": "https://deepakdeon.in/notestocopy/NotesToCopy-1.1.3.apk",
-  "sha256": "77fc3c3bec44854dceebe243c57c5a6807fa0b22e6ef0765544f639650299394",
-  "changelog": "New app icon, now perfectly fitted in the circle mask."
+  "versionName": "1.1.5",
+  "versionCode": 7,
+  "apkUrl": "https://deepakdeon.in/notestocopy/NotesToCopy-1.1.5.apk",
+  "sha256": "c3adbc4c11bd31b20e18fe4903afeb4bec1e792730f6028356058a492b9b854e",
+  "changelog": "Editing a long note now keeps the text box fully visible above the keyboard."
 }
